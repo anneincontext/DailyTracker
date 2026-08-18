@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="日常记录">
+<meta name="theme-color" content="#fbfaf7">
+<title>日常记录</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💧%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --surface:#fbfaf7;
+  --plane:#f2f1ec;
+  --card:#ffffff;
+  --ink:#0b0b0b;
+  --ink-2:#52514e;
+  --ink-3:#898781;
+  --line:#e1e0d9;
+  --ring:rgba(11,11,11,.10);
+  --shadow:0 1px 2px rgba(11,11,11,.05), 0 6px 18px rgba(11,11,11,.05);
+
+  /* metric identity hues — validated set (light) */
+  --c-water:#2a78d6;
+  --c-poop:#eb6834;
+  --c-pee:#1baf7a;
+  --c-hair:#4a3aa7;
+  --c-period:#e87ba4;
+
+  /* sequential ramps, one hue each, light -> dark */
+  --empty:#e6e5df;
+  --water-1:#cde2fb; --water-2:#9ec5f4; --water-3:#5598e7; --water-4:#2a78d6;
+  --pee-1:#c6ecdc;  --pee-2:#8ddcbd;  --pee-3:#3cc38e;  --pee-4:#12855c;
+  --hair-1:#dcd8f2; --hair-2:#b1a8e2; --hair-3:#7364c6; --hair-4:#4a3aa7;
+  --poop-1:#fbdccd; --poop-2:#f5b092; --poop-3:#ed7c4c; --poop-4:#bf4d1c;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface:#17171a;
+    --plane:#0e0e10;
+    --card:#202024;
+    --ink:#ffffff;
+    --ink-2:#c3c2b7;
+    --ink-3:#8d8c86;
+    --line:#2c2c2f;
+    --ring:rgba(255,255,255,.12);
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+
+    --c-water:#3987e5;
+    --c-poop:#d95926;
+    --c-pee:#199e70;
+    --c-hair:#9085e9;
+    --c-period:#d55181;
+
+    --empty:#26262a;
+    --water-1:#173a63; --water-2:#1c5cab; --water-3:#3987e5; --water-4:#86b6ef;
+    --pee-1:#0e3b2c;  --pee-2:#126b4d;  --pee-3:#1baf7a;  --pee-4:#6bd0ae;
+    --hair-1:#282155; --hair-2:#42359b; --hair-3:#6d5fd0; --hair-4:#a89ee8;
+    --poop-1:#4a2313; --poop-2:#8c4020; --poop-3:#d95926; --poop-4:#f0a175;
+  }
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  background:var(--plane); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:contain;
+}
+button{font:inherit; color:inherit; border:0; background:none; padding:0; cursor:pointer;}
+input,textarea,select{font:inherit; color:inherit;}
+
+#app{max-width:520px; margin:0 auto; min-height:100dvh; background:var(--surface); position:relative;
+     padding-bottom:calc(76px + env(safe-area-inset-bottom));}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky; top:0; z-index:20; background:var(--surface);
+  padding:calc(12px + env(safe-area-inset-top)) 16px 10px; border-bottom:1px solid var(--line);
+  display:flex; align-items:flex-end; justify-content:space-between; gap:10px;}
+.topbar h1{margin:0; font-size:21px; font-weight:650; letter-spacing:-.01em;}
+.topbar .sub{font-size:12.5px; color:var(--ink-3); margin-top:1px;}
+
+/* ---------- today ---------- */
+.wrap{padding:14px 16px 6px;}
+.pbanner{display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:12px; margin-bottom:12px;
+  background:color-mix(in srgb, var(--c-period) 14%, var(--card)); border:1px solid color-mix(in srgb, var(--c-period) 32%, transparent);
+  font-size:13.5px; color:var(--ink-2);}
+.pbanner b{color:var(--ink); font-weight:620;}
+
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:11px;}
+.card{position:relative; display:block; text-align:left; background:var(--card); border:1px solid var(--ring);
+  border-radius:16px; padding:13px 13px 11px; box-shadow:var(--shadow); overflow:hidden;
+  transition:transform .09s ease, box-shadow .09s ease;}
+.card:active{transform:scale(.972);}
+.card .stripe{position:absolute; inset:0 auto 0 0; width:3px; background:var(--hue);}
+.card .row1{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-2); font-weight:550;}
+.card .ic{font-size:15px; line-height:1;}
+.card .val{font-size:30px; font-weight:660; letter-spacing:-.02em; margin-top:4px; line-height:1.05;}
+.card .val .u{font-size:13px; font-weight:520; color:var(--ink-3); margin-left:3px; letter-spacing:0;}
+.card .sub{font-size:11.5px; color:var(--ink-3); margin-top:2px; min-height:16px;}
+.card .plus{position:absolute; right:11px; top:11px; width:26px; height:26px; border-radius:50%;
+  background:color-mix(in srgb, var(--hue) 15%, transparent); color:var(--hue);
+  display:grid; place-items:center; font-size:17px; font-weight:600; line-height:1;}
+.card.done .plus{background:var(--hue); color:#fff;}
+
+.card.wide{grid-column:1 / -1;}
+.card.wide .val{font-size:22px; margin-top:2px;}
+
+h2.sec{font-size:12.5px; font-weight:600; color:var(--ink-3); margin:20px 0 9px; letter-spacing:.03em;}
+h2.sec span{float:right; font-weight:500; color:var(--ink-3);}
+
+.chips{display:flex; flex-wrap:wrap; gap:7px;}
+.chip{display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border-radius:999px;
+  background:var(--card); border:1px solid var(--ring); font-size:12.5px; font-variant-numeric:tabular-nums;
+  color:var(--ink-2);}
+.chip .d{width:7px; height:7px; border-radius:50%; background:var(--hue);}
+.chip:active{background:var(--plane);}
+.empty{font-size:13px; color:var(--ink-3); padding:10px 0;}
+
+/* ---------- month ---------- */
+.mhead{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;}
+.mhead .title{font-size:16px; font-weight:620; font-variant-numeric:tabular-nums;}
+.nav{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--card);
+  border:1px solid var(--ring); font-size:15px; color:var(--ink-2);}
+.nav:disabled{opacity:.32;}
+
+.tabs{display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:999px; font-size:13px;
+  border:1px solid var(--ring); background:var(--card); color:var(--ink-2); white-space:nowrap;}
+.tab .d{width:8px; height:8px; border-radius:2px; background:var(--hue);}
+.tab[aria-selected="true"]{background:color-mix(in srgb, var(--hue) 13%, var(--card));
+  border-color:color-mix(in srgb, var(--hue) 45%, transparent); color:var(--ink); font-weight:600;}
+
+.calwrap{background:var(--card); border:1px solid var(--ring); border-radius:16px; padding:13px 12px 11px; box-shadow:var(--shadow);}
+.dow,.cal{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+.dow{margin-bottom:6px;}
+.dow span{text-align:center; font-size:11px; color:var(--ink-3);}
+.cell{position:relative; aspect-ratio:1; border-radius:6px; background:var(--empty); border:0; padding:0;
+  transition:transform .09s ease;}
+.cell.blank{background:none;}
+.cell:active:not(.blank){transform:scale(.9);}
+.cell .num{position:absolute; inset:0; display:grid; place-items:center; font-size:10.5px; color:var(--ink-2);
+  font-variant-numeric:tabular-nums;}
+.cell.lv0 .num{color:var(--ink-3);}
+.cell.lv3 .num,.cell.lv4 .num{color:rgba(255,255,255,.95);}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])) .cell.lv4 .num{color:rgba(0,0,0,.7);}
+}
+.cell.today{box-shadow:0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink-2);}
+.cell .hair{position:absolute; left:3px; top:3px; width:5px; height:5px; border-radius:50%; background:var(--c-hair);
+  box-shadow:0 0 0 1.5px var(--card);}
+.cell .poop{position:absolute; right:3px; bottom:3px; width:5px; height:5px; border-radius:1.5px; background:var(--c-poop);
+  box-shadow:0 0 0 1.5px var(--card);}
+.cell .band{position:absolute; bottom:-5px; height:3px; background:var(--c-period);}
+.cell .band.mid{left:-6px; right:-6px;}
+.cell .band.s{left:0; right:-6px; border-radius:2px 0 0 2px;}
+.cell .band.e{left:-6px; right:0; border-radius:0 2px 2px 0;}
+.cell .band.se{left:0; right:0; border-radius:2px;}
+.cal{row-gap:12px;}
+
+.legend{display:flex; align-items:center; justify-content:space-between; margin-top:13px; padding-top:11px;
+  border-top:1px solid var(--line); font-size:11px; color:var(--ink-3); gap:10px; flex-wrap:wrap;}
+.legend .ramp{display:inline-flex; align-items:center; gap:4px;}
+.legend .ramp i{width:11px; height:11px; border-radius:3px; display:block; box-shadow:inset 0 0 0 1px var(--ring);}
+.legend .key{display:inline-flex; align-items:center; gap:5px;}
+.legend .key i{width:7px; height:7px; border-radius:50%; display:block;}
+.legend .key i.sq{border-radius:1.5px;}
+.legend .key i.bar{width:13px; height:3px; border-radius:2px;}
+.lgnote{font-size:10.5px; color:var(--ink-3); margin-top:7px; font-variant-numeric:tabular-nums;}
+
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-top:14px;}
+.stat{background:var(--card); border:1px solid var(--ring); border-radius:14px; padding:11px 12px; box-shadow:var(--shadow);}
+.stat .k{font-size:11.5px; color:var(--ink-3);}
+.stat .v{font-size:23px; font-weight:640; letter-spacing:-.02em; margin-top:1px;}
+.stat .v small{font-size:12px; font-weight:520; color:var(--ink-3); margin-left:2px; letter-spacing:0;}
+
+/* ---------- data tab ---------- */
+.list{background:var(--card); border:1px solid var(--ring); border-radius:16px; overflow:hidden; box-shadow:var(--shadow);}
+.item{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; text-align:left;
+  padding:14px 14px; border-bottom:1px solid var(--line); font-size:14.5px;}
+.item:last-child{border-bottom:0;}
+.item:active{background:var(--plane);}
+.item .desc{font-size:11.5px; color:var(--ink-3); margin-top:1px;}
+.item .arrow{color:var(--ink-3); font-size:14px;}
+.item.danger{color:#d03b3b;}
+
+/* ---------- tab bar ---------- */
+.tabbar{position:fixed; bottom:0; left:0; right:0; z-index:30; display:flex;
+  max-width:520px; margin:0 auto; background:color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom);}
+.tabbar button{flex:1; padding:9px 0 8px; display:grid; justify-items:center; gap:2px; font-size:10.5px; color:var(--ink-3);}
+.tabbar button i{font-size:19px; font-style:normal; line-height:1.1;}
+.tabbar button[aria-selected="true"]{color:var(--ink); font-weight:600;}
+
+/* ---------- sheet ---------- */
+.backdrop{position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:40; opacity:0; pointer-events:none;
+  transition:opacity .2s ease;}
+.backdrop.on{opacity:1; pointer-events:auto;}
+.sheet{position:fixed; left:0; right:0; bottom:0; z-index:50; max-width:520px; margin:0 auto;
+  background:var(--surface); border-radius:20px 20px 0 0; box-shadow:0 -8px 34px rgba(0,0,0,.22);
+  transform:translateY(102%); transition:transform .26s cubic-bezier(.32,.72,0,1);
+  max-height:88dvh; overflow-y:auto; padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+.sheet.on{transform:translateY(0);}
+.sheet .handle{width:36px; height:4px; border-radius:2px; background:var(--line); margin:9px auto 4px;}
+.sheet .body{padding:6px 18px 4px;}
+.sheet h3{margin:6px 0 3px; font-size:18px; font-weight:640;}
+.sheet .hint{font-size:12.5px; color:var(--ink-3); margin-bottom:14px;}
+.field{margin-bottom:14px;}
+.field label{display:block; font-size:12px; color:var(--ink-3); margin-bottom:6px;}
+.field input[type=datetime-local],.field input[type=date],.field textarea,.field input[type=text],.field input[type=number]{
+  width:100%; padding:11px 12px; border-radius:11px; border:1px solid var(--ring); background:var(--card);
+  font-size:15px; outline:none;}
+.field textarea{min-height:66px; resize:vertical;}
+.field input:focus,.field textarea:focus{border-color:var(--ink-3);}
+.tagrow{display:flex; flex-wrap:wrap; gap:7px;}
+.tagbtn{padding:8px 13px; border-radius:999px; border:1px solid var(--ring); background:var(--card); font-size:13.5px; color:var(--ink-2);}
+.tagbtn[aria-pressed="true"]{background:color-mix(in srgb, var(--hue,var(--ink)) 15%, var(--card)); color:var(--ink);
+  border-color:color-mix(in srgb, var(--hue,var(--ink)) 45%, transparent); font-weight:600;}
+.actions{display:flex; gap:9px; margin-top:16px;}
+.btn{flex:1; padding:13px; border-radius:13px; font-size:15px; font-weight:600; text-align:center;
+  background:var(--ink); color:var(--surface);}
+.btn.ghost{background:var(--card); color:var(--ink-2); border:1px solid var(--ring);}
+.btn.danger{background:var(--card); color:#d03b3b; border:1px solid var(--ring);}
+.btn:active{opacity:.8;}
+
+.tl{list-style:none; margin:6px 0 0; padding:0;}
+.tl li{display:flex; gap:11px; padding:9px 0; border-bottom:1px solid var(--line); align-items:flex-start;}
+.tl li:last-child{border-bottom:0;}
+.tl .t{font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; width:44px; flex:none; padding-top:1px;}
+.tl .ic{width:22px; flex:none; text-align:center;}
+.tl .txt{flex:1; font-size:14px;}
+.tl .txt .rm{font-size:12.5px; color:var(--ink-3); margin-top:1px;}
+.tl .del{color:var(--ink-3); font-size:13px; padding:0 2px;}
+.daysum{display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--ink-2); margin:2px 0 12px;
+  font-variant-numeric:tabular-nums;}
+.daysum b{font-weight:640; color:var(--ink);}
+.addrow{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px;}
+.addrow button{padding:10px 0; border-radius:12px; background:var(--card); border:1px solid var(--ring);
+  font-size:12px; color:var(--ink-2); display:grid; justify-items:center; gap:3px;}
+.addrow button i{font-style:normal; font-size:17px;}
+
+/* ---------- toast ---------- */
+.toast{position:fixed; left:50%; bottom:calc(88px + env(safe-area-inset-bottom)); transform:translate(-50%,14px);
+  z-index:60; background:#1a1a19; color:#fff; border-radius:999px; padding:10px 8px 10px 16px;
+  display:flex; align-items:center; gap:12px; font-size:13.5px; box-shadow:0 6px 22px rgba(0,0,0,.3);
+  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; white-space:nowrap;}
+.toast.on{opacity:1; transform:translate(-50%,0); pointer-events:auto;}
+.toast button{color:#8fc0ff; font-weight:640; padding:2px 10px;}
+@media (prefers-color-scheme: dark){ .toast{background:#3a3a3d;} }
+[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div>
+      <h1 id="tb-title">今天</h1>
+      <div class="sub" id="tb-sub"></div>
+    </div>
+    <div id="tb-right"></div>
+  </header>
+
+  <!-- ===== TODAY ===== -->
+  <section id="v-today">
+    <div class="wrap">
+      <div id="pbanner"></div>
+      <div class="grid" id="cards"></div>
+      <h2 class="sec">今日时间轴 <span id="tl-count"></span></h2>
+      <div class="chips" id="today-chips"></div>
+    </div>
+  </section>
+
+  <!-- ===== MONTH ===== -->
+  <section id="v-month" hidden>
+    <div class="wrap">
+      <div class="mhead">
+        <button class="nav" id="m-prev" aria-label="上个月">‹</button>
+        <div class="title" id="m-title"></div>
+        <button class="nav" id="m-next" aria-label="下个月">›</button>
+      </div>
+      <div class="tabs" id="m-tabs" role="tablist"></div>
+      <div class="calwrap">
+        <div class="dow"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="cal" id="cal"></div>
+        <div class="legend">
+          <span class="ramp"><span id="lg-label">少</span><i id="lg0"></i><i id="lg1"></i><i id="lg2"></i><i id="lg3"></i><i id="lg4"></i>多</span>
+          <span class="key"><i style="background:var(--c-hair)"></i>洗头</span>
+          <span class="key"><i class="sq" style="background:var(--c-poop)"></i>大便</span>
+          <span class="key"><i class="bar" style="background:var(--c-period)"></i>姨妈</span>
+        </div>
+        <div class="lgnote" id="lg-note"></div>
+      </div>
+      <div class="stats" id="m-stats"></div>
+    </div>
+  </section>
+
+  <!-- ===== DATA ===== -->
+  <section id="v-data" hidden>
+    <div class="wrap">
+      <div class="stats" id="d-stats" style="margin-top:0"></div>
+      <h2 class="sec">设置</h2>
+      <div class="list">
+        <button class="item" id="set-cup"><span>默认杯量<div class="desc">点饮水卡片一下就记这个量；长按卡片可临时改</div></span><span class="arrow" id="cup-now">250 ml</span></button>
+      </div>
+      <h2 class="sec">备份</h2>
+      <div class="list">
+        <button class="item" id="ex-json"><span>导出 JSON 备份<div class="desc">完整数据，换手机时导入即可恢复</div></span><span class="arrow">↓</span></button>
+        <button class="item" id="ex-csv"><span>导出 CSV<div class="desc">可用 Excel / 表格软件打开分析</div></span><span class="arrow">↓</span></button>
+        <button class="item" id="im-json"><span>导入 JSON 备份<div class="desc">会与现有数据合并，不会重复</div></span><span class="arrow">↑</span></button>
+      </div>
+      <h2 class="sec">其它</h2>
+      <div class="list">
+        <button class="item danger" id="wipe"><span>清空所有数据<div class="desc" style="color:inherit;opacity:.7">不可恢复，建议先导出备份</div></span><span class="arrow">✕</span></button>
+      </div>
+      <p class="empty" style="line-height:1.6">数据只存在这台设备的浏览器里，不联网、不上传。<br>把本页「添加到主屏幕」就能像 App 一样打开。</p>
+      <input type="file" id="file-in" accept="application/json,.json" hidden>
+    </div>
+  </section>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-view="today" aria-selected="true"><i>📋</i>今天</button>
+    <button data-view="month" aria-selected="false"><i>🗓️</i>月历</button>
+    <button data-view="data" aria-selected="false"><i>💾</i>数据</button>
+  </nav>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet"><div class="handle"></div><div class="body" id="sheet-body"></div></div>
+<div class="toast" id="toast"><span id="toast-msg"></span><button id="toast-undo" hidden>撤销</button></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ storage ============ */
+var KEY="daily-log-v1", mem=null;
+function load(){
+  try{ var s=localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){}
+  return mem || {v:1, events:[], periods:[]};
+}
+function save(){
+  mem=db;
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+}
+var db=load();
+if(!db.events) db.events=[];
+if(!db.periods) db.periods=[];
+if(!db.settings) db.settings={};
+if(!db.settings.cup) db.settings.cup=250;
+var CUPS=[150,200,250,300,350,500,550];
+
+/* ============ helpers ============ */
+var TYPES={
+  water:{icon:"💧", name:"饮水", unit:"ml", hue:"var(--c-water)", ramp:"water"},
+  pee:  {icon:"🚽", name:"小便", unit:"次", hue:"var(--c-pee)",   ramp:"pee"},
+  hair: {icon:"🧴", name:"洗头", unit:"次", hue:"var(--c-hair)",  ramp:"hair"},
+  poop: {icon:"💩", name:"大便", unit:"次", hue:"var(--c-poop)",  ramp:"poop"}
+};
+var ORDER=["water","pee","hair","poop"];
+var POOP_TAGS=["顺畅","偏硬","偏软","腹泻"];
+var FLOW_TAGS=["量少","正常","量多"];
+
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+function p2(n){ return n<10?"0"+n:""+n; }
+function dkey(d){ return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); }
+function keyOf(ts){ return dkey(new Date(ts)); }
+function hm(ts){ var d=new Date(ts); return p2(d.getHours())+":"+p2(d.getMinutes()); }
+function parseKey(k){ var a=k.split("-"); return new Date(+a[0], +a[1]-1, +a[2]); }
+function dayDiff(a,b){ return Math.round((parseKey(b)-parseKey(a))/86400000); }
+function todayKey(){ return dkey(new Date()); }
+function localInput(ts){ var d=new Date(ts);
+  return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes()); }
+function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||8); }catch(e){} }
+
+function mlOf(e){ return (e.ml!=null && !isNaN(e.ml)) ? e.ml : db.settings.cup; }
+function mlOn(k){ var s=0; for(var i=0;i<db.events.length;i++){ var e=db.events[i];
+  if(e.type==="water" && keyOf(e.ts)===k) s+=mlOf(e); } return s; }
+function fmtL(ml){ return ml>=1000 ? (ml/1000).toFixed(ml>=10000?0:1)+" L" : ml+" ml"; }
+
+function eventsOn(k){ return db.events.filter(function(e){ return keyOf(e.ts)===k; }).sort(function(a,b){ return a.ts-b.ts; }); }
+function countOn(k,t){ var n=0; for(var i=0;i<db.events.length;i++){ var e=db.events[i]; if(e.type===t&&keyOf(e.ts)===k) n++; } return n; }
+function lastOf(t){ var best=null; for(var i=0;i<db.events.length;i++){ var e=db.events[i]; if(e.type===t&&(!best||e.ts>best.ts)) best=e; } return best; }
+function activePeriod(){ for(var i=0;i<db.periods.length;i++){ if(!db.periods[i].end) return db.periods[i]; } return null; }
+function periodOn(k){
+  for(var i=0;i<db.periods.length;i++){ var p=db.periods[i];
+    var end=p.end||todayKey();
+    if(k>=p.start && k<=end) return p; }
+  return null;
+}
+function sortedPeriods(){ return db.periods.slice().sort(function(a,b){ return a.start<b.start?-1:1; }); }
+
+function addEvent(type, ts, extra){
+  var ev={id:uid(), type:type, ts:ts||Date.now()};
+  if(extra) for(var k in extra) ev[k]=extra[k];
+  db.events.push(ev); save(); return ev;
+}
+function removeEvent(id){ db.events=db.events.filter(function(e){ return e.id!==id; }); save(); }
+
+/* ============ toast ============ */
+var toastEl=document.getElementById("toast"), toastMsg=document.getElementById("toast-msg"),
+    toastUndo=document.getElementById("toast-undo"), toastTimer=null, undoFn=null;
+function toast(msg, fn){
+  toastMsg.textContent=msg;
+  undoFn=fn||null;
+  toastUndo.hidden=!fn;
+  toastEl.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ toastEl.classList.remove("on"); undoFn=null; }, fn?4200:2000);
+}
+toastUndo.addEventListener("click", function(){
+  if(undoFn){ undoFn(); undoFn=null; }
+  toastEl.classList.remove("on"); clearTimeout(toastTimer);
+});
+
+/* ============ sheet ============ */
+var backdrop=document.getElementById("backdrop"), sheet=document.getElementById("sheet"),
+    sheetBody=document.getElementById("sheet-body");
+function openSheet(html, setup){
+  sheetBody.innerHTML=html;
+  backdrop.classList.add("on"); sheet.classList.add("on");
+  if(setup) setup(sheetBody);
+}
+function closeSheet(){ backdrop.classList.remove("on"); sheet.classList.remove("on"); }
+backdrop.addEventListener("click", closeSheet);
+sheetBody.addEventListener("click", function(e){ if(e.target.closest("[data-close]")) closeSheet(); });
+
+/* ============ views ============ */
+var view="today";
+var views={today:document.getElementById("v-today"), month:document.getElementById("v-month"), data:document.getElementById("v-data")};
+document.getElementById("tabbar").addEventListener("click", function(e){
+  var b=e.target.closest("button[data-view]"); if(!b) return;
+  setView(b.dataset.view);
+});
+function setView(v){
+  view=v;
+  for(var k in views) views[k].hidden = (k!==v);
+  var btns=document.querySelectorAll("#tabbar button");
+  for(var i=0;i<btns.length;i++) btns[i].setAttribute("aria-selected", btns[i].dataset.view===v?"true":"false");
+  window.scrollTo(0,0);
+  render();
+}
+
+/* ============ TODAY ============ */
+var WD=["日","一","二","三","四","五","六"];
+function renderToday(){
+  var k=todayKey(), now=new Date();
+  document.getElementById("tb-title").textContent="今天";
+  document.getElementById("tb-sub").textContent=(now.getMonth()+1)+"月"+now.getDate()+"日 · 星期"+WD[now.getDay()];
+  document.getElementById("tb-right").innerHTML="";
+
+  /* period banner */
+  var ap=activePeriod(), pb=document.getElementById("pbanner");
+  if(ap){
+    var n=dayDiff(ap.start,k)+1;
+    pb.innerHTML='<span>🌸</span><span>经期中 · 第 <b>'+n+'</b> 天（'+ap.start.slice(5).replace("-","/")+' 开始）</span>';
+    pb.style.display="flex";
+  }else{ pb.innerHTML=""; pb.style.display="none"; }
+
+  /* cards */
+  var html="";
+  ORDER.forEach(function(t){
+    var T=TYPES[t], c=countOn(k,t), last=null;
+    var evs=eventsOn(k).filter(function(e){ return e.type===t; });
+    if(evs.length) last=evs[evs.length-1];
+    var sub="", big=c;
+    if(t==="hair"){
+      var lh=lastOf("hair");
+      sub = c>0 ? "今天已洗 · "+hm(last.ts) : (lh? "距上次 "+Math.max(0,dayDiff(keyOf(lh.ts),k))+" 天" : "还没记录过");
+    }else if(t==="water"){
+      big=mlOn(k);
+      sub = c? c+" 杯 · 上次 "+hm(last.ts) : "长按可改杯量（现"+db.settings.cup+"ml）";
+    }else if(last){
+      sub="上次 "+hm(last.ts)+(t==="poop"&&last.tag?" · "+last.tag:"");
+    }else{ sub="还没记录"; }
+    html+='<button class="card'+(t==="hair"&&c>0?" done":"")+'" data-add="'+t+'" style="--hue:'+T.hue+'">'
+      +'<span class="stripe"></span>'
+      +'<span class="plus">+</span>'
+      +'<span class="row1"><span class="ic">'+T.icon+'</span>'+T.name+'</span>'
+      +'<div class="val">'+big+'<span class="u">'+T.unit+'</span></div>'
+      +'<div class="sub">'+sub+'</div></button>';
+  });
+  /* period card */
+  var pHue="var(--c-period)";
+  if(ap){
+    html+='<button class="card wide" data-period="1" style="--hue:'+pHue+'"><span class="stripe"></span>'
+      +'<span class="plus">✓</span>'
+      +'<span class="row1"><span class="ic">🌸</span>姨妈</span>'
+      +'<div class="val">经期中 · 第 '+(dayDiff(ap.start,k)+1)+' 天</div>'
+      +'<div class="sub">点一下记录「结束」</div></button>';
+  }else{
+    var sp=sortedPeriods(), lastP=sp[sp.length-1], sub2="还没记录过";
+    if(lastP && lastP.end) sub2="距上次开始 "+dayDiff(lastP.start,k)+" 天";
+    html+='<button class="card wide" data-period="1" style="--hue:'+pHue+'"><span class="stripe"></span>'
+      +'<span class="plus">+</span>'
+      +'<span class="row1"><span class="ic">🌸</span>姨妈</span>'
+      +'<div class="val">记录开始</div>'
+      +'<div class="sub">'+sub2+'</div></button>';
+  }
+  document.getElementById("cards").innerHTML=html;
+
+  /* chips */
+  var evs=eventsOn(k), chips="";
+  evs.forEach(function(e){
+    var T=TYPES[e.type];
+    var tail = e.type==="water" ? ' <span style="color:var(--ink-3)">'+mlOf(e)+'</span>' : (e.tag?' '+e.tag:'');
+    chips+='<button class="chip" data-ev="'+e.id+'" style="--hue:'+T.hue+'"><span class="d"></span>'
+      +T.icon+' '+hm(e.ts)+tail+'</button>';
+  });
+  document.getElementById("today-chips").innerHTML = chips || '<div class="empty">还没有记录，点上面的卡片开始。</div>';
+  document.getElementById("tl-count").textContent = evs.length? evs.length+" 条 · 点一下可改" : "";
+}
+
+/* card interactions: tap = +1, long-press = 撤销最后一条 */
+(function(){
+  var timer=null, longed=false;
+  var el=document.getElementById("cards");
+  el.addEventListener("pointerdown", function(e){
+    var c=e.target.closest("[data-add]"); if(!c) return;
+    longed=false;
+    var t=c.dataset.add;
+    if(t==="poop") return;
+    timer=setTimeout(function(){
+      longed=true; buzz(18);
+      if(t==="water") waterSheet(); else minusOne(t);
+    }, 520);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(n){
+    el.addEventListener(n, function(){ clearTimeout(timer); });
+  });
+  el.addEventListener("click", function(e){
+    if(longed){ longed=false; return; }
+    var c=e.target.closest("[data-add]");
+    if(c){ quickAdd(c.dataset.add); return; }
+    if(e.target.closest("[data-period]")) periodSheet();
+  });
+})();
+
+function quickAdd(t){
+  if(t==="poop"){ poopSheet(); return; }
+  var ev=addEvent(t, Date.now(), t==="water"?{ml:db.settings.cup}:null);
+  buzz(); render();
+  var msg = t==="water" ? "💧 +"+ev.ml+"ml · 今天 "+mlOn(todayKey())+"ml"
+                        : TYPES[t].icon+" 已记录 "+hm(ev.ts);
+  toast(msg, function(){ removeEvent(ev.id); render(); });
+}
+function minusOne(t){
+  var k=todayKey(), evs=eventsOn(k).filter(function(e){ return e.type===t; });
+  if(!evs.length){ toast("今天还没有"+TYPES[t].name+"记录"); return; }
+  var last=evs[evs.length-1];
+  removeEvent(last.id); render();
+  toast("已删除 "+TYPES[t].name+" "+hm(last.ts), function(){ db.events.push(last); save(); render(); });
+}
+
+document.getElementById("today-chips").addEventListener("click", function(e){
+  var b=e.target.closest("[data-ev]"); if(b) editEvent(b.dataset.ev);
+});
+
+/* ============ sheets ============ */
+function poopSheet(ev, dayK){
+  var ts = ev? ev.ts : (dayK && dayK!==todayKey() ? parseKey(dayK).getTime()+9*3600000 : Date.now());
+  var tag = ev? (ev.tag||"") : "";
+  var rm = ev? (ev.remark||"") : "";
+  openSheet(
+    '<h3>'+(ev?"编辑":"记录")+'大便</h3><div class="hint">时间默认现在，可以往前改。</div>'
+    +'<div class="field"><label>时间</label><input type="datetime-local" id="f-ts" value="'+localInput(ts)+'"></div>'
+    +'<div class="field"><label>状态（可不选）</label><div class="tagrow" id="f-tags" style="--hue:var(--c-poop)">'
+      +POOP_TAGS.map(function(t){ return '<button class="tagbtn" data-tag="'+t+'" aria-pressed="'+(t===tag)+'">'+t+'</button>'; }).join("")
+    +'</div></div>'
+    +'<div class="field"><label>备注</label><textarea id="f-rm" placeholder="有什么想记的…">'+rm.replace(/</g,"&lt;")+'</textarea></div>'
+    +'<div class="actions">'+(ev?'<button class="btn danger" id="f-del">删除</button>':'<button class="btn ghost" data-close>取消</button>')
+    +'<button class="btn" id="f-ok">保存</button></div>',
+    function(root){
+      var chosen=tag;
+      root.querySelector("#f-tags").addEventListener("click", function(e){
+        var b=e.target.closest("[data-tag]"); if(!b) return;
+        var v=b.dataset.tag; chosen = (chosen===v? "" : v);
+        root.querySelectorAll("[data-tag]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.tag===chosen); });
+      });
+      root.querySelector("#f-ok").addEventListener("click", function(){
+        var t=new Date(root.querySelector("#f-ts").value).getTime();
+        if(isNaN(t)) t=Date.now();
+        var rmv=root.querySelector("#f-rm").value.trim();
+        if(ev){ ev.ts=t; ev.tag=chosen; ev.remark=rmv; save(); }
+        else { addEvent("poop", t, {tag:chosen, remark:rmv}); }
+        closeSheet(); buzz(); render(); toast("💩 已记录 "+hm(t));
+      });
+      var del=root.querySelector("#f-del");
+      if(del) del.addEventListener("click", function(){
+        removeEvent(ev.id); closeSheet(); render();
+        toast("已删除", function(){ db.events.push(ev); save(); render(); });
+      });
+    });
+}
+
+function waterSheet(){
+  var cup=db.settings.cup;
+  openSheet(
+    '<h3>💧 记一杯水</h3><div class="hint">今天已喝 <b>'+mlOn(todayKey())+'ml</b>。平时直接点卡片就是 '+cup+'ml，这里可以记不一样的量。</div>'
+    +'<div class="field"><label>容量</label><div class="tagrow" id="f-cups" style="--hue:var(--c-water)">'
+      +CUPS.map(function(v){ return '<button class="tagbtn" data-cup="'+v+'" aria-pressed="'+(v===cup)+'">'+v+'</button>'; }).join("")
+    +'</div></div>'
+    +'<div class="field"><label>或者自己填（ml）</label><input type="number" inputmode="numeric" id="f-ml" value="'+cup+'" min="1" max="5000" step="10"></div>'
+    +'<label style="display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink-2); margin:-4px 0 4px">'
+      +'<input type="checkbox" id="f-def" style="width:17px;height:17px"> 同时设为默认杯量（以后点一下就是这个量）</label>'
+    +'<div class="actions"><button class="btn ghost" id="f-minus">删掉最近一杯</button><button class="btn" id="f-ok">记录</button></div>',
+    function(root){
+      var ml=root.querySelector("#f-ml");
+      root.querySelector("#f-cups").addEventListener("click", function(e){
+        var b=e.target.closest("[data-cup]"); if(!b) return;
+        ml.value=b.dataset.cup;
+        root.querySelectorAll("[data-cup]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.cup===b.dataset.cup); });
+      });
+      ml.addEventListener("input", function(){
+        root.querySelectorAll("[data-cup]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.cup===ml.value); });
+      });
+      root.querySelector("#f-ok").addEventListener("click", function(){
+        var v=Math.max(1, Math.min(5000, Math.round(+ml.value||cup)));
+        if(root.querySelector("#f-def").checked){ db.settings.cup=v; }
+        var ev=addEvent("water", Date.now(), {ml:v});
+        save(); closeSheet(); buzz(); render();
+        toast("💧 +"+v+"ml · 今天 "+mlOn(todayKey())+"ml", function(){ removeEvent(ev.id); render(); });
+      });
+      root.querySelector("#f-minus").addEventListener("click", function(){ closeSheet(); minusOne("water"); });
+    });
+}
+
+function editEvent(id){
+  var ev=null; for(var i=0;i<db.events.length;i++) if(db.events[i].id===id) ev=db.events[i];
+  if(!ev) return;
+  if(ev.type==="poop"){ poopSheet(ev); return; }
+  var T=TYPES[ev.type], isW=(ev.type==="water");
+  openSheet(
+    '<h3>'+T.icon+' '+T.name+'</h3><div class="hint">改一下'+(isW?"时间或容量":"时间")+'，或者删掉这条。</div>'
+    +'<div class="field"><label>时间</label><input type="datetime-local" id="f-ts" value="'+localInput(ev.ts)+'"></div>'
+    +(isW?'<div class="field"><label>容量（ml）</label><input type="number" inputmode="numeric" id="f-ml" value="'+mlOf(ev)+'" min="1" max="5000" step="10"></div>':'')
+    +'<div class="actions"><button class="btn danger" id="f-del">删除</button><button class="btn" id="f-ok">保存</button></div>',
+    function(root){
+      root.querySelector("#f-ok").addEventListener("click", function(){
+        var t=new Date(root.querySelector("#f-ts").value).getTime();
+        if(!isNaN(t)) ev.ts=t;
+        if(isW){ var v=Math.round(+root.querySelector("#f-ml").value); if(v>0&&v<=5000) ev.ml=v; }
+        save(); closeSheet(); render(); toast("已更新");
+      });
+      root.querySelector("#f-del").addEventListener("click", function(){
+        removeEvent(ev.id); closeSheet(); render();
+        toast("已删除", function(){ db.events.push(ev); save(); render(); });
+      });
+    });
+}
+
+function periodSheet(){
+  var ap=activePeriod(), tk=todayKey();
+  if(!ap){
+    openSheet(
+      '<h3>🌸 记录姨妈开始</h3><div class="hint">忘了记也没关系，日期可以往前调。</div>'
+      +'<div class="field"><label>开始日期</label><input type="date" id="f-d" value="'+tk+'"></div>'
+      +'<div class="field"><label>量（可不选）</label><div class="tagrow" id="f-tags" style="--hue:var(--c-period)">'
+        +FLOW_TAGS.map(function(t){ return '<button class="tagbtn" data-tag="'+t+'">'+t+'</button>'; }).join("")
+      +'</div></div>'
+      +'<div class="actions"><button class="btn ghost" data-close>取消</button><button class="btn" id="f-ok">开始</button></div>',
+      function(root){
+        var chosen="";
+        root.querySelector("#f-tags").addEventListener("click", function(e){
+          var b=e.target.closest("[data-tag]"); if(!b) return;
+          chosen = (chosen===b.dataset.tag? "" : b.dataset.tag);
+          root.querySelectorAll("[data-tag]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.tag===chosen); });
+        });
+        root.querySelector("#f-ok").addEventListener("click", function(){
+          var d=root.querySelector("#f-d").value||tk;
+          db.periods.push({id:uid(), start:d, end:null, flow:chosen, remark:""});
+          save(); closeSheet(); buzz(); render(); toast("🌸 已记录开始 "+d.slice(5));
+        });
+      });
+  }else{
+    openSheet(
+      '<h3>🌸 经期中 · 第 '+(dayDiff(ap.start,tk)+1)+' 天</h3><div class="hint">结束了就点「记录结束」。</div>'
+      +'<div class="field"><label>开始日期</label><input type="date" id="f-s" value="'+ap.start+'"></div>'
+      +'<div class="field"><label>结束日期</label><input type="date" id="f-e" value="'+tk+'"></div>'
+      +'<div class="actions"><button class="btn danger" id="f-del">删除这次</button><button class="btn ghost" id="f-save">只改开始</button><button class="btn" id="f-ok">记录结束</button></div>',
+      function(root){
+        root.querySelector("#f-save").addEventListener("click", function(){
+          ap.start=root.querySelector("#f-s").value||ap.start; save(); closeSheet(); render(); toast("已更新");
+        });
+        root.querySelector("#f-ok").addEventListener("click", function(){
+          var s=root.querySelector("#f-s").value||ap.start, e=root.querySelector("#f-e").value||tk;
+          if(e<s){ toast("结束日期不能早于开始"); return; }
+          ap.start=s; ap.end=e; save(); closeSheet(); buzz(); render();
+          toast("🌸 这次持续 "+(dayDiff(s,e)+1)+" 天");
+        });
+        root.querySelector("#f-del").addEventListener("click", function(){
+          db.periods=db.periods.filter(function(p){ return p.id!==ap.id; });
+          save(); closeSheet(); render(); toast("已删除");
+        });
+      });
+  }
+}
+
+/* ============ MONTH ============ */
+var mCur=new Date(); mCur.setDate(1);
+var metric="water";
+
+function level(t,c){
+  if(!c) return 0;
+  if(t==="water") return c<500?1:c<1000?2:c<1500?3:4;   /* 固定毫升分档 */
+  if(t==="pee")   return c<=2?1:c<=4?2:c<=7?3:4;
+  if(t==="hair")  return c>=2?4:3;
+  return c<=1?2:c<=2?3:4;
+}
+function rampVar(t,l){ return l===0? "var(--empty)" : "var(--"+TYPES[t].ramp+"-"+l+")"; }
+
+function renderMonth(){
+  var y=mCur.getFullYear(), m=mCur.getMonth();
+  document.getElementById("tb-title").textContent="月历";
+  document.getElementById("tb-sub").textContent="点方块看当天详情";
+  document.getElementById("tb-right").innerHTML="";
+  document.getElementById("m-title").textContent=y+"年"+(m+1)+"月";
+
+  var now=new Date();
+  document.getElementById("m-next").disabled = (y>now.getFullYear()||(y===now.getFullYear()&&m>=now.getMonth()));
+
+  /* tabs */
+  document.getElementById("m-tabs").innerHTML=ORDER.map(function(t){
+    return '<button class="tab" role="tab" data-metric="'+t+'" aria-selected="'+(t===metric)+'" style="--hue:'+TYPES[t].hue+'">'
+      +'<span class="d"></span>'+TYPES[t].icon+' '+TYPES[t].name+'</button>';
+  }).join("");
+
+  /* legend ramp */
+  document.getElementById("lg-label").textContent = metric==="hair" ? "无 " : "少 ";
+  for(var i=0;i<=4;i++) document.getElementById("lg"+i).style.background=rampVar(metric,i);
+  var NOTE={water:"分档：0 · 500 · 1000 · 1500ml 以上", pee:"分档：0 · 1–2 · 3–4 · 5–7 · 8 次以上",
+            hair:"洗过的日子才有颜色", poop:"分档：0 · 1 · 2 · 3 次以上"};
+  document.getElementById("lg-note").textContent=NOTE[metric];
+
+  /* grid */
+  var first=new Date(y,m,1), lead=(first.getDay()+6)%7, days=new Date(y,m+1,0).getDate();
+  var html="", tk=todayKey();
+  for(var b=0;b<lead;b++) html+='<div class="cell blank"></div>';
+  for(var d=1;d<=days;d++){
+    var k=y+"-"+p2(m+1)+"-"+p2(d);
+    var c=(metric==="water"? mlOn(k) : countOn(k,metric)), lv=level(metric,c);
+    var future = k>tk;
+    var extra="";
+    if(countOn(k,"hair")) extra+='<span class="hair"></span>';
+    if(countOn(k,"poop")) extra+='<span class="poop"></span>';
+    var p=periodOn(k);
+    if(p && !future){
+      var isS = (k===p.start), pend=p.end||tk, isE=(k===pend);
+      var dow=(new Date(y,m,d).getDay()+6)%7;
+      var cls = (isS||dow===0?"s":"") + (isE||dow===6?"e":"");
+      if(cls==="se") cls="se"; else if(cls==="") cls="mid";
+      extra+='<span class="band '+cls+'"></span>';
+    }
+    html+='<button class="cell lv'+lv+(k===tk?" today":"")+'" data-day="'+k+'" style="background:'+rampVar(metric,lv)+(future?";opacity:.45":"")+'">'
+      +'<span class="num">'+d+'</span>'+extra+'</button>';
+  }
+  document.getElementById("cal").innerHTML=html;
+
+  /* stats */
+  var elapsed = (y===now.getFullYear()&&m===now.getMonth()) ? now.getDate() : days;
+  var tot={water:0,pee:0,hair:0,poop:0}, poopDays=0, totMl=0;
+  for(var d2=1;d2<=days;d2++){
+    var kk=y+"-"+p2(m+1)+"-"+p2(d2);
+    ORDER.forEach(function(t){ tot[t]+=countOn(kk,t); });
+    totMl+=mlOn(kk);
+    if(countOn(kk,"poop")) poopDays++;
+  }
+  var pStat="—", pSub="";
+  var sp=sortedPeriods();
+  if(sp.length){
+    var lastDone=null, prev=null;
+    for(var i2=0;i2<sp.length;i2++){ if(sp[i2].end){ prev=lastDone; lastDone=sp[i2]; } }
+    if(lastDone){
+      pStat=(dayDiff(lastDone.start,lastDone.end)+1)+"<small>天</small>";
+      if(prev) pSub="上个周期 "+dayDiff(prev.start,lastDone.start)+" 天";
+    }
+    var ap2=activePeriod();
+    if(ap2){ pStat="进行中"; pSub="第 "+(dayDiff(ap2.start,tk)+1)+" 天"; }
+  }
+  document.getElementById("m-stats").innerHTML=
+     stat("💧 日均饮水",Math.round(totMl/elapsed)+"<small>ml</small>","本月共 "+fmtL(totMl)+" · "+tot.water+" 杯")
+    +stat("🚽 日均小便",(tot.pee/elapsed).toFixed(1)+"<small>次</small>","本月共 "+tot.pee+" 次")
+    +stat("🧴 洗头",tot.hair+"<small>次</small>", tot.hair? "平均每 "+(elapsed/tot.hair).toFixed(1)+" 天一次":"本月还没记录")
+    +stat("💩 排便",poopDays+"<small>天</small>", elapsed?"覆盖 "+Math.round(poopDays/elapsed*100)+"% 的日子":"")
+    +stat("🌸 最近一次经期",pStat,pSub||"记录两次以后可以看周期");
+}
+function stat(k,v,d){
+  return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="k" style="margin-top:2px">'+(d||"")+'</div></div>';
+}
+document.getElementById("m-tabs").addEventListener("click", function(e){
+  var b=e.target.closest("[data-metric]"); if(!b) return;
+  metric=b.dataset.metric; renderMonth();
+});
+document.getElementById("m-prev").addEventListener("click", function(){ mCur.setMonth(mCur.getMonth()-1); renderMonth(); });
+document.getElementById("m-next").addEventListener("click", function(){ mCur.setMonth(mCur.getMonth()+1); renderMonth(); });
+document.getElementById("cal").addEventListener("click", function(e){
+  var b=e.target.closest("[data-day]"); if(!b) return;
+  if(b.dataset.day>todayKey()){ toast("还没到这天呢"); return; }
+  daySheet(b.dataset.day);
+});
+
+/* ============ DAY DETAIL ============ */
+function daySheet(k){
+  var evs=eventsOn(k), p=periodOn(k);
+  var d=parseKey(k);
+  var head=(d.getMonth()+1)+"月"+d.getDate()+"日 星期"+WD[d.getDay()]+(k===todayKey()?" · 今天":"");
+  var parts=ORDER.map(function(t){
+    var c=countOn(k,t); if(!c) return "";
+    if(t==="water") return '💧 <b>'+mlOn(k)+'</b> ml（'+c+' 杯）';
+    return TYPES[t].icon+' <b>'+c+'</b> '+TYPES[t].unit;
+  }).filter(Boolean);
+  if(p) parts.push('🌸 第 <b>'+(dayDiff(p.start,k)+1)+'</b> 天');
+  var sum=parts.map(function(s){ return '<span>'+s+'</span>'; }).join("");
+  var lis=evs.map(function(e){
+    var T=TYPES[e.type];
+    return '<li><span class="t">'+hm(e.ts)+'</span><span class="ic">'+T.icon+'</span>'
+      +'<span class="txt">'+T.name+(e.type==="water"?' · '+mlOf(e)+'ml':'')+(e.tag?' · '+e.tag:'')
+      +(e.remark?'<div class="rm">'+e.remark.replace(/</g,"&lt;")+'</div>':'')+'</span>'
+      +'<button class="del" data-ed="'+e.id+'">编辑</button></li>';
+  }).join("");
+  openSheet(
+    '<h3>'+head+'</h3>'
+    +'<div class="daysum">'+(sum || '<span style="color:var(--ink-3)">这天没有记录</span>')+'</div>'
+    +(lis? '<ul class="tl">'+lis+'</ul>' : '')
+    +'<div class="addrow" id="d-add">'+ORDER.map(function(t){
+        return '<button data-t="'+t+'"><i>'+TYPES[t].icon+'</i>补记'+TYPES[t].name+'</button>'; }).join("")+'</div>'
+    +'<div class="actions"><button class="btn ghost" data-close>关闭</button></div>',
+    function(root){
+      root.querySelector("#d-add").addEventListener("click", function(e){
+        var b=e.target.closest("[data-t]"); if(!b) return;
+        var t=b.dataset.t;
+        if(t==="poop"){ poopSheet(null,k); return; }
+        var base = (k===todayKey())? Date.now() : parseKey(k).getTime()+12*3600000;
+        addEvent(t, base, t==="water"?{ml:db.settings.cup}:null); buzz(); closeSheet(); render();
+        toast(TYPES[t].icon+" 已补记到 "+k.slice(5)+"，可在时间轴改时间");
+      });
+      root.addEventListener("click", function(e){
+        var b=e.target.closest("[data-ed]"); if(b) editEvent(b.dataset.ed);
+      });
+    });
+}
+
+/* ============ DATA ============ */
+function renderData(){
+  document.getElementById("tb-title").textContent="数据";
+  document.getElementById("tb-sub").textContent="共 "+db.events.length+" 条记录 · "+db.periods.length+" 次经期";
+  document.getElementById("tb-right").innerHTML="";
+  var first=db.events.length? db.events.reduce(function(a,b){ return a.ts<b.ts?a:b; }).ts : null;
+  var days = first? dayDiff(keyOf(first), todayKey())+1 : 0;
+  var tot={water:0,pee:0,hair:0,poop:0}, allMl=0;
+  db.events.forEach(function(e){ if(tot[e.type]!=null) tot[e.type]++; if(e.type==="water") allMl+=mlOf(e); });
+  document.getElementById("cup-now").textContent=db.settings.cup+" ml";
+  document.getElementById("d-stats").innerHTML=
+     stat("坚持记录",days+"<small>天</small>", first? "从 "+keyOf(first)+" 开始":"还没开始")
+    +stat("💧 累计饮水",fmtL(allMl).replace(/ (ml|L)/,"<small>$1</small>"), days? "日均 "+Math.round(allMl/days)+" ml · 共 "+tot.water+" 杯":"")
+    +stat("🚽 累计小便",tot.pee+"<small>次</small>", days? "日均 "+(tot.pee/days).toFixed(1)+" 次":"")
+    +stat("🧴 累计洗头",tot.hair+"<small>次</small>", tot.hair&&days? "平均 "+(days/tot.hair).toFixed(1)+" 天一次":"");
+}
+function download(name, text, mime){
+  var blob=new Blob(["﻿"+text], {type:mime||"application/json;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+document.getElementById("set-cup").addEventListener("click", function(){
+  var cup=db.settings.cup;
+  openSheet(
+    '<h3>默认杯量</h3><div class="hint">你平时那个杯子/瓶子装多少毫升。点饮水卡片一下就记这个量。</div>'
+    +'<div class="field"><label>常用容量</label><div class="tagrow" id="f-cups" style="--hue:var(--c-water)">'
+      +CUPS.map(function(v){ return '<button class="tagbtn" data-cup="'+v+'" aria-pressed="'+(v===cup)+'">'+v+'</button>'; }).join("")
+    +'</div></div>'
+    +'<div class="field"><label>或者自己填（ml）</label><input type="number" inputmode="numeric" id="f-ml" value="'+cup+'" min="1" max="5000" step="10"></div>'
+    +'<div class="hint" style="margin-bottom:0">只影响以后的记录，已经记过的不会变。</div>'
+    +'<div class="actions"><button class="btn ghost" data-close>取消</button><button class="btn" id="f-ok">保存</button></div>',
+    function(root){
+      var ml=root.querySelector("#f-ml");
+      root.querySelector("#f-cups").addEventListener("click", function(e){
+        var b=e.target.closest("[data-cup]"); if(!b) return;
+        ml.value=b.dataset.cup;
+        root.querySelectorAll("[data-cup]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.cup===b.dataset.cup); });
+      });
+      root.querySelector("#f-ok").addEventListener("click", function(){
+        var v=Math.max(1, Math.min(5000, Math.round(+ml.value||cup)));
+        db.settings.cup=v; save(); closeSheet(); render(); toast("默认杯量改成 "+v+"ml");
+      });
+    });
+});
+document.getElementById("ex-json").addEventListener("click", function(){
+  download("日常记录-"+todayKey()+".json", JSON.stringify(db,null,1)); toast("已导出 JSON");
+});
+document.getElementById("ex-csv").addEventListener("click", function(){
+  var rows=[["类型","日期","时间","毫升","状态/量","备注"]];
+  db.events.slice().sort(function(a,b){ return a.ts-b.ts; }).forEach(function(e){
+    rows.push([TYPES[e.type]?TYPES[e.type].name:e.type, keyOf(e.ts), hm(e.ts),
+               e.type==="water"?mlOf(e):"", e.tag||"", e.remark||""]);
+  });
+  sortedPeriods().forEach(function(p){
+    rows.push(["姨妈开始", p.start, "", "", p.flow||"", p.remark||""]);
+    if(p.end) rows.push(["姨妈结束", p.end, "", "", "持续"+(dayDiff(p.start,p.end)+1)+"天", ""]);
+  });
+  var csv=rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+  download("日常记录-"+todayKey()+".csv", csv, "text/csv;charset=utf-8"); toast("已导出 CSV");
+});
+var fileIn=document.getElementById("file-in");
+document.getElementById("im-json").addEventListener("click", function(){ fileIn.click(); });
+fileIn.addEventListener("change", function(){
+  var f=fileIn.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var inc=JSON.parse(r.result), n=0;
+      var have={}; db.events.forEach(function(e){ have[e.id]=1; });
+      (inc.events||[]).forEach(function(e){ if(e&&e.id&&!have[e.id]){ db.events.push(e); n++; } });
+      var hp={}; db.periods.forEach(function(p){ hp[p.id]=1; });
+      var np=0; (inc.periods||[]).forEach(function(p){ if(p&&p.id&&!hp[p.id]){ db.periods.push(p); np++; } });
+      if(inc.settings&&inc.settings.cup) db.settings.cup=inc.settings.cup;
+      save(); render(); toast("已导入 "+n+" 条记录 / "+np+" 次经期");
+    }catch(e){ toast("文件读不出来，确认是导出的 JSON"); }
+    fileIn.value="";
+  };
+  r.readAsText(f);
+});
+document.getElementById("wipe").addEventListener("click", function(){
+  openSheet('<h3>清空所有数据？</h3><div class="hint">这个操作不可恢复。建议先导出一份 JSON 备份。</div>'
+    +'<div class="actions"><button class="btn ghost" data-close>取消</button><button class="btn danger" id="f-ok">确认清空</button></div>',
+    function(root){
+      root.querySelector("#f-ok").addEventListener("click", function(){
+        var backup=JSON.parse(JSON.stringify(db));
+        db={v:1, events:[], periods:[], settings:{cup:backup.settings.cup}}; save(); closeSheet(); render();
+        toast("已清空", function(){ db=backup; save(); render(); });
+      });
+    });
+});
+
+/* ============ boot ============ */
+function render(){
+  if(view==="today") renderToday();
+  else if(view==="month") renderMonth();
+  else renderData();
+}
+render();
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) render(); });
+window.addEventListener("focus", render);
+})();
+</script>
+</body>
+</html>
